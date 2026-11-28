@@ -119,6 +119,7 @@ class Minimap:
 
         self.view = pygame.Surface((self.diameter, self.diameter), pygame.SRCALPHA)
         self.mask = pygame.Surface((self.diameter, self.diameter), pygame.SRCALPHA)
+        self.tint_overlay = pygame.Surface((self.diameter, self.diameter), pygame.SRCALPHA)
         pygame.draw.circle(self.mask, (255, 255, 255, 255), (radius, radius), radius)
 
         self.rebuild()
@@ -157,7 +158,7 @@ class Minimap:
 
             self.world_image.blit(rut_overlay, (0, 0))
 
-    def draw(self, surface, target, mission, cars):
+    def draw(self, surface, target, mission, cars, day_night_tint=None):
         R = self.radius
         cx, cy = self.center
 
@@ -174,6 +175,14 @@ class Minimap:
         # Draw the clamped world view
         self.view.fill((25, 25, 25, 255))
         self.view.blit(self.world_image, (round(R - view_x), round(R - view_y)))
+        # Apply the current ambient tint to the map itself, while keeping cars,
+        # player, and objective markers bright and easy to distinguish.
+        if day_night_tint is not None:
+            tint_color, tint_alpha = day_night_tint
+            if tint_alpha > 0:
+                self.tint_overlay.fill((*tint_color, tint_alpha))
+                self.view.blit(self.tint_overlay, (0, 0))
+
         for car in cars:
             # Position of this car relative to the minimap's current view
             dx = car.rect.centerx * self.scale - view_x
@@ -3074,7 +3083,13 @@ class Game:
 
         self.mission.draw(screen, self.camera_group)
         self.mission.draw_ui(screen, self.font)
-        self.minimap.draw(screen, self.camera_target, self.mission, self.cars)
+        self.minimap.draw(
+            screen,
+            self.camera_target,
+            self.mission,
+            self.cars,
+            self.day_night._tint(),
+        )
 
         self.debug_menu.draw(screen)
 
