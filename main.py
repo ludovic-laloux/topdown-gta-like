@@ -7,7 +7,7 @@ BG_GRASS_COLOR = (120, 150, 80)
 FIELD_COLOR = (100,140,20)
 ROAD_COLOR = (80,80,70)
 ZOOM = 0.75 # normal = 0.75
-PLAYER_SPEED = 1800 # normal = 180
+PLAYER_SPEED = 180 # normal = 180
 ENTER_DISTANCE = 180
 DAY_LENGTH_SECONDS = 120
 START_HOUR = 13.0
@@ -2037,9 +2037,9 @@ class Mission:
                         "angle": 90,
                         "waypoints": self.revenge_track.inner_lane,
                         "reach": 220,
-                        "road_speed": 1000,       # was 1150
-                        "acceleration": 600,      # was 1000
-                        "corner_scale": 1.0,      # was 1.2
+                        "road_speed": 950,
+                        "acceleration": 650,
+                        "corner_scale": 1.0,
                     },
                     {
                         "car": "rival_car_2",
@@ -2047,9 +2047,9 @@ class Mission:
                         "angle": 90,
                         "waypoints": self.revenge_track.outer_lane,
                         "reach": 220,
-                        "road_speed": 950,        # was 1100
-                        "acceleration": 560,      # was 950
-                        "corner_scale": 0.95,     # was 1.15
+                        "road_speed": 1100,
+                        "acceleration": 650,
+                        "corner_scale": 1.15,
                     },
                 ],
             }
