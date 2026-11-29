@@ -7,7 +7,7 @@ BG_GRASS_COLOR = (120, 150, 80)
 FIELD_COLOR = (100,140,20)
 ROAD_COLOR = (80,80,70)
 ZOOM = 0.75 # normal = 0.75
-PLAYER_SPEED = 180 # normal = 180
+PLAYER_SPEED = 180
 ENTER_DISTANCE = 180
 DAY_LENGTH_SECONDS = 120
 START_HOUR = 13.0
@@ -2567,6 +2567,10 @@ class Game:
         self.clock = pygame.time.Clock()  # used for creating dt only
         self.font = pygame.font.Font(None, 40)
 
+        # UI setup
+        self.intro = True
+
+        # other setups
         self._setup_world()
         self._setup_sound()
         self._setup_vehicles()
@@ -2822,6 +2826,10 @@ class Game:
                 else:
                     self._enter_car()
 
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
+                if self.intro:
+                    self.intro = False
+
     def _handle_car_controls(self, event):
         car = self.player.current_car
         if not car:
@@ -2984,6 +2992,28 @@ class Game:
                     bus.reset(OFFSCREEN, angle=angle)
                     bus.traffic_in_service = False
 
+    def intro_screen(self):
+        screen = self.screen
+        logo_surf = pygame.image.load("graphics/logo.png").convert()
+        logo_surf = pygame.transform.scale(logo_surf,(SCREEN_WIDTH, SCREEN_HEIGHT))
+        logo_rect = logo_surf.get_rect(topleft = (0,0))
+        screen.blit(logo_surf,logo_rect)
+
+        font = pygame.font.Font('font/pixeled.ttf',30)
+
+        start_surf = font.render("PRESS P TO PLAY",False,"white")
+        start_rect = start_surf.get_rect(center = (400, SCREEN_HEIGHT - 50))
+        # Visible for 500 ms, hidden for 500 ms
+        if pygame.time.get_ticks() % 2000 < 1500:
+            screen.blit(start_surf, start_rect)
+
+    def display_game_state(self):
+        if self.intro:
+            self.intro_screen()
+            pygame.display.flip()
+        else:
+            self.draw()
+
     def update(self, dt):
         # Freeze the game while the debug menu is open
         if self.debug_menu.open:
@@ -3100,7 +3130,7 @@ class Game:
             dt = self.clock.tick() / 1000
             self.handle_events()
             self.update(dt)
-            self.draw()
+            self.display_game_state()
 
 if __name__ == "__main__":
     Game().run()
