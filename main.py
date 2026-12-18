@@ -7,7 +7,7 @@ BG_GRASS_COLOR = (120, 150, 80)
 FIELD_COLOR = (100,140,20)
 ROAD_COLOR = (80,80,70)
 ZOOM = 0.75 # normal = 0.75
-PLAYER_SPEED = 180
+PLAYER_SPEED = 1800
 ENTER_DISTANCE = 180
 DAY_LENGTH_SECONDS = 120
 START_HOUR = 13.0
@@ -26,6 +26,7 @@ MINIMAP_MARGIN = 20
 MINIMAP_SCALE = 0.05
 SMOKE_BLACK = ((42, 40, 38, 140), (20, 19, 18, 195), (8, 8, 8, 225))
 SMOKE_WHITE = ((235, 235, 235, 110), (220, 220, 220, 150), (205, 205, 205, 180))
+SMOKE_YELLOW = ((247, 239, 193, 72), (238, 226, 166, 105), (224, 211, 151, 135))
 TRACTOR_WHEEL_BOUNDS = [(27, 28, 63, 98),(136, 28, 172, 98),(2, 150, 51, 260),(147, 150, 197, 260)]
 TRACTOR_SIZE = (199, 263)
 BUGGY_WHEEL_BOUNDS = [(3, 16, 33, 71),(124, 16, 154, 71),(4, 143, 33, 194),(124, 143, 153, 194)]
@@ -2591,19 +2592,27 @@ class Game:
 
     def _setup_sound(self):
         self.bg_birdsounds = pygame.mixer.Sound("sounds/morning_birds.mp3")
-        self.bg_birdsounds.play(loops=-1)
-        self.bg_birdsounds.set_volume(0)
-
-        owl_ambience = pygame.mixer.Sound("sounds/owl.mp3")
-        self.owl_ambience_channel = owl_ambience.play(loops=-1)
-        if self.owl_ambience_channel:
-            self.owl_ambience_channel.set_volume(0)
+        self.owl_ambience = pygame.mixer.Sound("sounds/owl.mp3")
+        self.owl_ambience_channel = None      # created when the intro ends
+        self.ambient_started = False
 
         self.tractor_engine_sound = pygame.mixer.Sound("sounds/tractor_engine_loop.wav")
         self.tractor_engine_sound.set_volume(0)
 
         self.buggy_engine_sound = pygame.mixer.Sound("sounds/buggy_engine_loop.wav")
         self.buggy_engine_sound.set_volume(0)
+
+    def _start_ambient_sound(self):
+        if self.ambient_started:
+            return
+        self.ambient_started = True
+
+        self.bg_birdsounds.set_volume(0)
+        self.bg_birdsounds.play(loops=-1)
+
+        self.owl_ambience_channel = self.owl_ambience.play(loops=-1)
+        if self.owl_ambience_channel:
+            self.owl_ambience_channel.set_volume(0)
 
     def _setup_vehicles(self):
         world = self.world
@@ -2766,6 +2775,7 @@ class Game:
 
     def _setup_smoke(self):
         house_1, house_2 = self.world.houses
+        refinery = self.world.sugar_refinery_rect
 
         self.smoke_emitters = [
             # Tractor exhaust
@@ -2785,6 +2795,20 @@ class Game:
             SmokeEmitter(position=(house_2.left + 182, house_2.top + 273), colors=SMOKE_WHITE,
                          interval=0.06, lifetime=(2.5, 3.5), speed=(30, 50), spread=10,
                          max_radius=15, growth=60),
+
+            # Refinery chimney
+            SmokeEmitter(
+                position=(refinery.left + 422, refinery.top + 535),
+                colors=SMOKE_YELLOW,
+                interval=0.01,
+                lifetime=(3.0, 4.0),
+                speed=(30, 50),
+                spread=12,
+                start_radius=15,
+                max_radius=28,
+                growth=30,
+                direction=(-6,2)
+            ),
         ]
 
     def _setup_camera(self):
@@ -2811,12 +2835,18 @@ class Game:
             if event.type == pygame.QUIT:
                 self.quit()
 
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                self.quit()
+
+            if self.intro:
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
+                    self.intro = False
+                    self._start_ambient_sound()
+                continue
+
             # The debug menu gets the first look at every event
             if self.debug_menu.handle_event(event):
                 continue
-
-            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                self.quit()
 
             self._handle_car_controls(event)
 
@@ -2825,10 +2855,6 @@ class Game:
                     self._exit_car()
                 else:
                     self._enter_car()
-
-            if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
-                if self.intro:
-                    self.intro = False
 
     def _handle_car_controls(self, event):
         car = self.player.current_car
@@ -3016,6 +3042,9 @@ class Game:
 
     def update(self, dt):
         # Freeze the game while the debug menu is open
+        if self.intro:
+                return
+
         if self.debug_menu.open:
             dt = 0
 
@@ -3046,6 +3075,9 @@ class Game:
     def _update_ambient_sound(self):
         """Fade the birds out as evening falls, keep them silent overnight, and
         bring them back gradually at dawn. The owl does the opposite."""
+        if not self.ambient_started:
+            return
+
         hour = self.day_night.hour
 
         if BIRDSOUND_FADE_START_HOUR <= hour < BIRDSOUND_SILENT_HOUR:
