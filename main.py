@@ -7,7 +7,7 @@ BG_GRASS_COLOR = (120, 150, 80)
 FIELD_COLOR = (100,140,20)
 ROAD_COLOR = (80,80,70)
 ZOOM = 0.75 # normal = 0.75
-PLAYER_SPEED = 1800
+PLAYER_SPEED = 180
 ENTER_DISTANCE = 180
 DAY_LENGTH_SECONDS = 120
 START_HOUR = 13.0
@@ -1139,6 +1139,8 @@ class Player(pygame.sprite.Sprite):
         self.image = self.frames["down"][0]
         self.rect = self.image.get_rect(center=pos)
 
+        self.body_mask = pygame.mask.Mask(self.rect.size, fill=True)
+
         # Smaller hitbox focused on the feet / lower body
         # Tune these two numbers until it feels right
         self.hitbox = pygame.Rect(0, 0, 36, 26)
@@ -1185,18 +1187,23 @@ class Player(pygame.sprite.Sprite):
         if keys[pygame.K_s]:
             self.movement.y += 1
 
+    def _hits_bus(self, body_rect, bus):
+        if not body_rect.colliderect(bus.rect):
+            return False
+        offset = (bus.rect.x - body_rect.x, bus.rect.y - body_rect.y)
+        return self.body_mask.overlap(bus.collision_mask, offset) is not None
+
     def is_blocked(self, test_hitbox, cars):
         # Stay inside the world
         if not self.world.rect.contains(test_hitbox):
             return True
 
-        # Buses use their solid body hitbox so sprite windows and transparent
-        # pixels cannot let the player walk into or through them.
         body_rect = self.rect.copy()
         body_rect.midbottom = test_hitbox.midbottom
+
         for car in cars:
             if getattr(car, "is_bus_vehicle", False):
-                if body_rect.colliderect(car.hitbox):
+                if self._hits_bus(body_rect, car):
                     return True
                 continue
 
@@ -1262,14 +1269,14 @@ class Player(pygame.sprite.Sprite):
             for bus in cars:
                 if not getattr(bus, "is_bus_vehicle", False):
                     continue
-                if not body_rect.colliderect(bus.hitbox):
+                if not self._hits_bus(body_rect, bus):
                     continue
 
                 offsets = (
-                    (bus.hitbox.left - body_rect.right - 2, 0),
-                    (bus.hitbox.right - body_rect.left + 2, 0),
-                    (0, bus.hitbox.top - body_rect.bottom - 2),
-                    (0, bus.hitbox.bottom - body_rect.top + 2),
+                    (bus.rect.left - body_rect.right - 2, 0),
+                    (bus.rect.right - body_rect.left + 2, 0),
+                    (0, bus.rect.top - body_rect.bottom - 2),
+                    (0, bus.rect.bottom - body_rect.top + 2),
                 )
                 valid_positions = []
                 for dx, dy in offsets:
