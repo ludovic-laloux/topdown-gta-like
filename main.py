@@ -634,6 +634,7 @@ class World:
         self.island_rect = pygame.Rect(3400, 400, 2100, 2800)    # whole island between the roads
         self.grass_border = 40
         self.wheat_rect = self.island_rect.inflate(-2 * self.grass_border, -2 * self.grass_border)
+        self.refinery_path_rect = pygame.Rect(8600, 4900, 1000, 100)  # refinery paved path
 
         self.roads = [
                     pygame.Rect(3000, 0, 400, 6800), # rue de thys
@@ -642,7 +643,8 @@ class World:
                     pygame.Rect(3400, 3200, 2400, 300), # remembrement 3
                     pygame.Rect(8000, 0, 600, 10000), # grand route
                     pygame.Rect(3400, 6400, 4600, 400), # rue des combattants
-                    pygame.Rect(6800, 8000, 1200, 1200) # bus depot
+                    pygame.Rect(6800, 8000, 1200, 1200), # bus depot
+                    self.refinery_path_rect              # refinery paved path
                 ]
         self.road_marks = [
             # left side grand route
@@ -728,6 +730,8 @@ class World:
         )
         # Keep trees at least 200 world pixels clear of the refinery.
         self.sugar_refinery_tree_keepout = self.sugar_refinery_rect.inflate(400, 400)
+
+        self.refinery_path_image = pygame.image.load("graphics/paved_path.png").convert_alpha()
 
         # Lamps run along the same roadside, spaced 600 world pixels apart.
         lamp_image = pygame.image.load("graphics/street_lamp_post.png").convert_alpha()
@@ -1000,6 +1004,8 @@ class World:
 
         for road in self.roads:
             pygame.draw.rect(self.surface, ROAD_COLOR, road)
+            
+        self.surface.blit(self.refinery_path_image, self.refinery_path_rect.topleft)
 
         for mark in self.road_marks:
             pygame.draw.rect(self.surface, (162,162,150), mark)
