@@ -9,7 +9,7 @@ ROAD_COLOR = (80,80,70)
 ZOOM = 0.75 # normal = 0.75
 PLAYER_SPEED = 180
 ENTER_DISTANCE = 180
-DAY_LENGTH_SECONDS = 120
+DAY_LENGTH_SECONDS = 360
 START_HOUR = 13.0
 BIRDSOUND_FADE_START_HOUR = 19.0
 BIRDSOUND_SILENT_HOUR = 20.0
@@ -634,17 +634,21 @@ class World:
         self.island_rect = pygame.Rect(3400, 400, 2100, 2800)    # whole island between the roads
         self.grass_border = 40
         self.wheat_rect = self.island_rect.inflate(-2 * self.grass_border, -2 * self.grass_border)
-        self.refinery_path_rect = pygame.Rect(8600, 4900, 1000, 100)  # refinery paved path
+        
+        self.refinery_northside_path_rect = pygame.Rect(8600, 4900, 1000, 100)
+        self.refinery_eastside_path_rect = pygame.Rect(9138, 4980, 100, 1130)
 
         self.roads = [
-                    pygame.Rect(3000, 0, 400, 6800), # rue de thys
-                    pygame.Rect(3400, 100, 6600, 300), # remembrement 1/rue hallette
-                    pygame.Rect(5500, 0, 300, 3400), # remembrement 2
-                    pygame.Rect(3400, 3200, 2400, 300), # remembrement 3
-                    pygame.Rect(8000, 0, 600, 10000), # grand route
-                    pygame.Rect(3400, 6400, 4600, 400), # rue des combattants
+                    pygame.Rect(3000, 0, 400, 6800),     # rue de thys
+                    pygame.Rect(3400, 100, 6600, 300),   # remembrement 1/rue hallette
+                    pygame.Rect(5500, 0, 300, 3400),     # remembrement 2
+                    pygame.Rect(3400, 3200, 2400, 300),  # remembrement 3
+                    pygame.Rect(8000, 0, 600, 10000),    # grand route
+                    pygame.Rect(3400, 6400, 4600, 400),  # rue des combattants
                     pygame.Rect(6800, 8000, 1200, 1200), # bus depot
-                    self.refinery_path_rect              # refinery paved path
+                    self.refinery_eastside_path_rect,    # refinery paved path back
+                    self.refinery_northside_path_rect,    # refinery paved path top
+
                 ]
         self.road_marks = [
             # left side grand route
@@ -731,7 +735,13 @@ class World:
         # Keep trees at least 200 world pixels clear of the refinery.
         self.sugar_refinery_tree_keepout = self.sugar_refinery_rect.inflate(400, 400)
 
-        self.refinery_path_image = pygame.image.load("graphics/paved_path.png").convert_alpha()
+        self.refinery_path_horizontal_image = pygame.image.load(
+            "graphics/refinery_path_horizontal.png"
+        ).convert_alpha()
+
+        self.refinery_path_vertical_image = pygame.image.load(
+            "graphics/refinery_path_vertical.png"
+        ).convert_alpha()
 
         # Lamps run along the same roadside, spaced 600 world pixels apart.
         lamp_image = pygame.image.load("graphics/street_lamp_post.png").convert_alpha()
@@ -1005,7 +1015,13 @@ class World:
         for road in self.roads:
             pygame.draw.rect(self.surface, ROAD_COLOR, road)
             
-        self.surface.blit(self.refinery_path_image, self.refinery_path_rect.topleft)
+        self.surface.blit(
+            self.refinery_path_horizontal_image, self.refinery_northside_path_rect.topleft
+            )
+        
+        self.surface.blit(
+            self.refinery_path_vertical_image, self.refinery_eastside_path_rect.topleft
+            )
 
         for mark in self.road_marks:
             pygame.draw.rect(self.surface, (162,162,150), mark)
@@ -2642,14 +2658,14 @@ class Game:
         self.cars = [
             Car((4800, 3570), world, buggy, (-50, -50), BUGGY_SPEED, BUGGY_SPEED, buggy_driver,
                 BUGGY_WHEEL_BOUNDS, BUGGY_SIZE),
-            Car((2900, 3300), world, "graphics/circlus_celeste.png", (-20, -20), 900, 500),
+            Car((2900, 3300), world, "graphics/bouboul_azur.png", (-20, -20), 900, 500),
             self.tractor_car,
             Car((2900, 1000), world, "graphics/suv.png", (-60, -60), 1000, 1000,
                 wheel_bounds=SUV_WHEEL_BOUNDS, reference_size=SUV_SIZE),
-            Car((2700, 1000), world, "graphics/bouboul.png", (-20, -20), 600, 300),
+            Car((2700, 1000), world, "graphics/celeste_green.png", (-20, -20), 600, 300),
             Car((3430, 1500), world, "graphics/marechal.png", (-20, -20), 900, 500),
             Car((3430, 2200), world, "graphics/marechal_gt.png", (-20, -20), 1100, 500),
-            Car((3430, 1800), world, "graphics/circlus_red.png", (-20, -20), 900, 500),
+            Car((3430, 1800), world, "graphics/bouboul_red.png", (-20, -20), 900, 500),
             Car((7900, 8250), world, "graphics/bus.png", (-20, -20), 800, 300),
             Car((7600, 8250), world, "graphics/bus.png", (-20, -20), 800, 300),
             Car((7300, 8250), world, "graphics/bus.png", (-20, -20), 800, 300),
