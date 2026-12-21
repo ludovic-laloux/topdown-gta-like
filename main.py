@@ -635,7 +635,7 @@ class World:
         self.grass_border = 40
         self.wheat_rect = self.island_rect.inflate(-2 * self.grass_border, -2 * self.grass_border)
         
-        self.refinery_northside_path_rect = pygame.Rect(8600, 4900, 1000, 100)
+        self.refinery_northside_path_rect = pygame.Rect(8590, 4900, 1000, 100)
         self.refinery_eastside_path_rect = pygame.Rect(9138, 4980, 100, 1130)
 
         self.roads = [
@@ -646,8 +646,9 @@ class World:
                     pygame.Rect(8000, 0, 600, 10000),    # grand route
                     pygame.Rect(3400, 6400, 4600, 400),  # rue des combattants
                     pygame.Rect(6800, 8000, 1200, 1200), # bus depot
+                    pygame.Rect(8600, 4400, 200, 500),   # refinery parking lot
                     self.refinery_eastside_path_rect,    # refinery paved path back
-                    self.refinery_northside_path_rect,    # refinery paved path top
+                    self.refinery_northside_path_rect,   # refinery paved path top
 
                 ]
         self.road_marks = [
@@ -2662,7 +2663,7 @@ class Game:
             self.tractor_car,
             Car((2900, 1000), world, "graphics/suv.png", (-60, -60), 1000, 1000,
                 wheel_bounds=SUV_WHEEL_BOUNDS, reference_size=SUV_SIZE),
-            Car((2700, 1000), world, "graphics/celeste_green.png", (-20, -20), 600, 300),
+            Car((2700, 1000), world, "graphics/celeste_green.png", (-20, -20), 700, 300),
             Car((3430, 1500), world, "graphics/marechal.png", (-20, -20), 900, 500),
             Car((3430, 2200), world, "graphics/marechal_gt.png", (-20, -20), 1100, 500),
             Car((3430, 1800), world, "graphics/bouboul_red.png", (-20, -20), 900, 500),
@@ -2674,7 +2675,9 @@ class Game:
             Car((7600, 8950), world, "graphics/bus.png", (-20, -20), 800, 300),
             Car((7300, 8950), world, "graphics/bus.png", (-20, -20), 800, 300),
             Car((7000, 8950), world, "graphics/bus.png", (-20, -20), 800, 300),
-
+            Car((8700, 4500), world, "graphics/celeste_copper.png", (-20, -20), 700, 300),
+            Car((8700, 4660), world, "graphics/celeste_black.png", (-20, -20), 700, 300),
+            Car((8700, 4820), world, "graphics/bouboul_azur.png", (-20, -20), 900, 500),
         ]
 
         # Parked buses share the solid body collision used by traffic buses.
@@ -2725,9 +2728,12 @@ class Game:
         self.mission.cars = self.cars
 
         buggy = self.cars[0]
-        buggy.angle = -90
-        buggy.image, buggy.rect, buggy.mask, buggy.collision_mask = buggy.build_image(buggy.angle)
-        buggy.get_rotation()
+
+        # cars facing east
+        for car in (buggy, self.cars[16], self.cars[17], self.cars[18]):
+            car.angle = -90
+            car.image, car.rect, car.mask, car.collision_mask = car.build_image(car.angle)
+            car.get_rotation()
 
         for bus in self.cars[12:16]:
             bus.angle = 180
