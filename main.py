@@ -3062,7 +3062,7 @@ class Game:
 
         font = pygame.font.Font('font/pixeled.ttf',30)
 
-        start_surf = font.render("PRESS P TO PLAY",False,"white")
+        start_surf = font.render("PRESS P TO PLAY",False,"black")
         start_rect = start_surf.get_rect(center = (400, SCREEN_HEIGHT - 50))
         # Visible for 500 ms, hidden for 500 ms
         if pygame.time.get_ticks() % 2000 < 1500:
